@@ -1,8 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useState } from "react";
 import type { FlowStatus } from "@/lib/types";
 
 type ImageCompareProps = {
@@ -13,18 +12,7 @@ type ImageCompareProps = {
 
 export function ImageCompare({ originalImageUrl, styledImageUrl, status }: ImageCompareProps) {
   const [reveal, setReveal] = useState(50);
-  const typedReveal = useRef("");
   const canCompare = Boolean(originalImageUrl && styledImageUrl && status === "complete");
-
-  function handleRevealKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (!/^[0-9]$/.test(event.key)) {
-      return;
-    }
-
-    event.preventDefault();
-    typedReveal.current = `${typedReveal.current}${event.key}`.slice(0, 3);
-    setReveal(Math.min(100, Number(typedReveal.current)));
-  }
 
   if (!originalImageUrl) {
     return (
@@ -56,18 +44,12 @@ export function ImageCompare({ originalImageUrl, styledImageUrl, status }: Image
         <span>原图</span>
         <input
           aria-label="切换原图和幻想胶片版比例"
-          contentEditable
           disabled={!canCompare}
           max="100"
           min="0"
-          suppressContentEditableWarning
           type="range"
           value={reveal}
           onChange={(event) => setReveal(Number(event.currentTarget.value))}
-          onFocus={() => {
-            typedReveal.current = "";
-          }}
-          onKeyDown={handleRevealKeyDown}
         />
         <span>幻想胶片版</span>
       </div>

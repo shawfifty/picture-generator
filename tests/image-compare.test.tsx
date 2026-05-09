@@ -1,5 +1,4 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ImageCompare } from "@/components/ImageCompare";
 
@@ -18,11 +17,14 @@ describe("ImageCompare", () => {
     expect(screen.getByAltText("幻想胶片版预览")).toHaveAttribute("src", styled);
   });
 
-  it("lets users switch the reveal amount", async () => {
+  it("lets users switch the reveal amount", () => {
     render(<ImageCompare originalImageUrl={original} styledImageUrl={styled} status="complete" />);
     const range = screen.getByLabelText("切换原图和幻想胶片版比例");
-    await userEvent.clear(range);
-    await userEvent.type(range, "25");
+    const styledPreview = screen.getByAltText("幻想胶片版预览");
+
+    fireEvent.change(range, { target: { value: "25" } });
+
     expect(range).toHaveValue("25");
+    expect(styledPreview.parentElement).toHaveStyle({ clipPath: "inset(0 75% 0 0)" });
   });
 });
