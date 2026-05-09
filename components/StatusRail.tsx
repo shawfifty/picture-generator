@@ -7,7 +7,7 @@ const stepContent = {
   error: { label: "修复", helper: "重试流程" },
 } satisfies Record<FlowStatus, { label: string; helper: string }>;
 
-const stepOrder: FlowStatus[] = ["idle", "processing", "complete", "error"];
+const steps = Object.entries(stepContent) as Array<[FlowStatus, (typeof stepContent)[FlowStatus]]>;
 
 type StatusRailProps = {
   status: FlowStatus;
@@ -25,8 +25,7 @@ export function StatusRail({ status, message }: StatusRailProps) {
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {liveStatus}
       </p>
-      {stepOrder.map((stepStatus) => {
-        const step = stepContent[stepStatus];
+      {steps.map(([stepStatus, step]) => {
         const isActive = stepStatus === status;
 
         return (
