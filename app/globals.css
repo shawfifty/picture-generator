@@ -182,6 +182,11 @@ input:focus-visible,
   border: 0;
 }
 
+.sr-only:focus-visible + .drop-zone {
+  outline: 3px solid var(--amber-300);
+  outline-offset: 4px;
+}
+
 .upload-panel {
   display: grid;
   gap: 12px;
@@ -236,7 +241,7 @@ input:focus-visible,
   justify-content: flex-end;
 }
 
-.secondary-button {
+.upload-panel__reset {
   border: 1px solid rgba(255, 242, 207, 0.24);
   border-radius: 999px;
   padding: 10px 16px;
@@ -246,12 +251,12 @@ input:focus-visible,
   transition: transform 180ms ease, background 180ms ease;
 }
 
-.secondary-button:hover {
+.upload-panel__reset:hover {
   transform: translateY(-1px);
   background: rgba(255, 242, 207, 0.14);
 }
 
-.secondary-button:active {
+.upload-panel__reset:active {
   transform: scale(0.98);
 }
 
