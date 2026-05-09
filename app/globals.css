@@ -169,3 +169,94 @@ input:focus-visible,
     transition-duration: 0.001ms !important;
   }
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.upload-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.drop-zone {
+  display: grid;
+  min-height: 164px;
+  place-items: center;
+  gap: 10px;
+  padding: 26px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px dashed rgba(245, 200, 117, 0.56);
+  border-radius: 28px;
+  background: rgba(255, 242, 207, 0.07);
+  transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
+}
+
+.drop-zone:hover,
+.drop-zone.is-dragging {
+  transform: translateY(-2px);
+  border-color: var(--amber-300);
+  background: rgba(245, 200, 117, 0.12);
+}
+
+.drop-zone.is-disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.drop-zone__eyebrow {
+  color: var(--amber-300);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.drop-zone strong {
+  font-family: var(--font-display), serif;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  line-height: 1;
+}
+
+.drop-zone small {
+  color: rgba(255, 242, 207, 0.64);
+}
+
+.upload-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.secondary-button {
+  border: 1px solid rgba(255, 242, 207, 0.24);
+  border-radius: 999px;
+  padding: 10px 16px;
+  color: var(--paper);
+  background: rgba(255, 242, 207, 0.08);
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.secondary-button:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 242, 207, 0.14);
+}
+
+.secondary-button:active {
+  transform: scale(0.98);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+  line-height: 1.5;
+}
