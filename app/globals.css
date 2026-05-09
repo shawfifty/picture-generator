@@ -528,3 +528,19 @@ input:focus-visible,
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.hero-panel .hero-copy {
+  margin-top: 26px;
+}
+
+.workspace-panel .compare-wrap,
+.workspace-panel .compare-frame {
+  min-height: min(52vh, 520px);
+}
+
+@media (max-width: 920px) {
+  .workspace-panel .compare-wrap,
+  .workspace-panel .compare-frame {
+    min-height: 360px;
+  }
+}
