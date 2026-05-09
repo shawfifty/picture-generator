@@ -42,6 +42,10 @@ export function reduceFlow(state: FlowState, action: FlowAction): FlowState {
     case "RESET":
       return initialFlowState;
     default:
-      return state;
+      return assertNever(action);
   }
+}
+
+function assertNever(value: never): never {
+  throw new Error(`Unhandled flow action: ${JSON.stringify(value)}`);
 }

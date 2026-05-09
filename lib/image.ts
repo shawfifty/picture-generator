@@ -2,6 +2,7 @@ import type { StyleTransferResponse, ValidationResult } from "./types";
 
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 export const SUPPORTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const STYLE_TRANSFER_ERROR_MESSAGE = "幻想胶片版生成失败，请稍后重试。";
 
 export function validateImageFile(file: File): ValidationResult {
   if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
@@ -38,8 +39,33 @@ export async function requestStyleTransfer(imageDataUrl: string): Promise<StyleT
   });
 
   if (!response.ok) {
-    throw new Error("幻想胶片版生成失败，请稍后重试。");
+    throw new Error(STYLE_TRANSFER_ERROR_MESSAGE);
   }
 
-  return response.json() as Promise<StyleTransferResponse>;
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error(STYLE_TRANSFER_ERROR_MESSAGE);
+  }
+
+  if (!isStyleTransferResponse(payload)) {
+    throw new Error(STYLE_TRANSFER_ERROR_MESSAGE);
+  }
+
+  return payload;
+}
+
+function isStyleTransferResponse(value: unknown): value is StyleTransferResponse {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const candidate = value as Partial<StyleTransferResponse>;
+  return (
+    typeof candidate.styledImageUrl === "string" &&
+    typeof candidate.message === "string" &&
+    Array.isArray(candidate.palette) &&
+    candidate.palette.every((color) => typeof color === "string")
+  );
 }

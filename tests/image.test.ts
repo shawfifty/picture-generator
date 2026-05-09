@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { MAX_IMAGE_BYTES, validateImageFile } from "@/lib/image";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MAX_IMAGE_BYTES, readFileAsDataUrl, requestStyleTransfer, validateImageFile } from "@/lib/image";
 
 function makeFile(name: string, type: string, size: number) {
   return new File([new Uint8Array(size)], name, { type });
@@ -21,3 +21,68 @@ describe("validateImageFile", () => {
     expect(result).toEqual({ ok: false, message: "图片不能超过 8MB，请换一张更小的图片。" });
   });
 });
+
+describe("readFileAsDataUrl", () => {
+  it("reads a file as a data URL", async () => {
+    const result = await readFileAsDataUrl(new File(["forest"], "forest.png", { type: "image/png" }));
+
+    expect(result).toMatch(/^data:image\/png;base64,/);
+  });
+});
+
+describe("requestStyleTransfer", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("sends image data to the style transfer endpoint as JSON", async () => {
+    const payload = {
+      styledImageUrl: "data:image/png;base64,styled",
+      palette: ["#123456"],
+      message: "完成"
+    };
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(payload));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await requestStyleTransfer("data:image/png;base64,original");
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/style-transfer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageDataUrl: "data:image/png;base64,original" })
+    });
+  });
+
+  it("returns a valid style transfer payload", async () => {
+    const payload = {
+      styledImageUrl: "data:image/png;base64,styled",
+      palette: ["#123456", "#abcdef"],
+      message: "完成"
+    };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(payload)));
+
+    await expect(requestStyleTransfer("original")).resolves.toEqual(payload);
+  });
+
+  it("throws when the style transfer response is not OK", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
+
+    await expect(requestStyleTransfer("original")).rejects.toThrow("幻想胶片版生成失败，请稍后重试。");
+  });
+
+  it("throws when the style transfer response payload is malformed", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ styledImageUrl: "styled", palette: ["#123456"] }))
+    );
+
+    await expect(requestStyleTransfer("original")).rejects.toThrow("幻想胶片版生成失败，请稍后重试。");
+  });
+});
+
+function jsonResponse(body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" }
+  });
+}
