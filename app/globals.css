@@ -48,7 +48,7 @@ input:focus-visible,
 .app-shell {
   position: relative;
   min-height: 100dvh;
-  overflow: hidden;
+  overflow-x: hidden;
   padding: 32px;
 }
 
