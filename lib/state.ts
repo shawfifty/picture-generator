@@ -1,0 +1,47 @@
+import type { FlowState } from "./types";
+
+export const initialFlowState: FlowState = {
+  status: "idle",
+  originalImageUrl: null,
+  styledImageUrl: null,
+  message: null,
+  error: null
+};
+
+type FlowAction =
+  | { type: "PROCESS"; originalImageUrl: string }
+  | { type: "COMPLETE"; styledImageUrl: string; message: string }
+  | { type: "ERROR"; message: string }
+  | { type: "RESET" };
+
+export function reduceFlow(state: FlowState, action: FlowAction): FlowState {
+  switch (action.type) {
+    case "PROCESS":
+      return {
+        status: "processing",
+        originalImageUrl: action.originalImageUrl,
+        styledImageUrl: null,
+        message: "森林放映机正在调色。",
+        error: null
+      };
+    case "COMPLETE":
+      return {
+        ...state,
+        status: "complete",
+        styledImageUrl: action.styledImageUrl,
+        message: action.message,
+        error: null
+      };
+    case "ERROR":
+      return {
+        ...state,
+        status: "error",
+        message: null,
+        error: action.message
+      };
+    case "RESET":
+      return initialFlowState;
+    default:
+      return state;
+  }
+}
