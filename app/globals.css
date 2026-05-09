@@ -206,7 +206,7 @@ input:focus-visible,
   transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
 }
 
-.drop-zone:hover,
+.drop-zone:not(.is-disabled):hover,
 .drop-zone.is-dragging {
   transform: translateY(-2px);
   border-color: var(--amber-300);

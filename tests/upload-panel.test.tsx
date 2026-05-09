@@ -53,6 +53,16 @@ describe("UploadPanel", () => {
     expect(dropZone).not.toHaveClass("is-dragging");
   });
 
+  it("prevents default browser handling for disabled dragover and drop", () => {
+    render(<UploadPanel disabled error={null} onFileSelected={vi.fn()} onReset={vi.fn()} />);
+
+    const file = new File(["image"], "forest.png", { type: "image/png" });
+    const dropZone = getDropZone();
+
+    expect(fireEvent.dragOver(dropZone)).toBe(false);
+    expect(fireEvent.drop(dropZone, { dataTransfer: { files: [file] } })).toBe(false);
+  });
+
   it("keeps drag affordance when leaving for a child element", () => {
     render(<UploadPanel disabled={false} error={null} onFileSelected={vi.fn()} onReset={vi.fn()} />);
 
@@ -97,5 +107,12 @@ describe("UploadPanel", () => {
 
     const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
     expect(css).toContain(".sr-only:focus-visible + .drop-zone");
+  });
+
+  it("does not apply hover lift styles to disabled drop zones", () => {
+    const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+
+    expect(css).toContain(".drop-zone:not(.is-disabled):hover");
+    expect(css).not.toContain(".drop-zone:hover,");
   });
 });

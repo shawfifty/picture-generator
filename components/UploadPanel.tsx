@@ -51,18 +51,20 @@ export function UploadPanel({ disabled, error, onFileSelected, onReset }: Upload
         className={`drop-zone ${isDragging ? "is-dragging" : ""} ${disabled ? "is-disabled" : ""}`}
         htmlFor={inputId}
         onDragEnter={(event) => {
+          event.preventDefault();
           if (disabled) {
             return;
           }
-          event.preventDefault();
           setIsDragging(true);
         }}
         onDragOver={(event) => {
-          if (!disabled) {
-            event.preventDefault();
+          event.preventDefault();
+          if (disabled) {
+            return;
           }
         }}
         onDragLeave={(event) => {
+          event.preventDefault();
           if (disabled) {
             return;
           }
@@ -73,10 +75,10 @@ export function UploadPanel({ disabled, error, onFileSelected, onReset }: Upload
           setIsDragging(false);
         }}
         onDrop={(event) => {
+          event.preventDefault();
           if (disabled) {
             return;
           }
-          event.preventDefault();
           setIsDragging(false);
           handleFiles(event.dataTransfer.files);
         }}
