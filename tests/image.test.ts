@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+
 import {
   MAX_IMAGE_BYTES,
   readFileAsDataUrl,

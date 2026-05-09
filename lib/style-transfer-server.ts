@@ -1,3 +1,5 @@
+import "server-only";
+
 export function createMockStyledSvgDataUrl(imageDataUrl: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
   <defs>

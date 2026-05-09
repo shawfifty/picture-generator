@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 const VALIDATION_ERROR = { message: "请提供有效的图片数据。" };
 const GENERATION_ERROR = { message: "森林放映机暂时卡住了，请重试。" };
 const IMAGE_DATA_URL_PATTERN = /^data:([^;,]+);base64,([A-Za-z0-9+/]+={0,2})$/;
+const BASE64_CHARS_PATTERN = /^[A-Za-z0-9+/]+$/;
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -56,11 +57,27 @@ function getValidImageDataUrl(body: unknown): string | null {
     return null;
   }
 
+  if (!isValidBase64Payload(base64Payload)) {
+    return null;
+  }
+
   if (getApproximateDecodedByteSize(base64Payload) > MAX_IMAGE_BYTES) {
     return null;
   }
 
   return imageDataUrl;
+}
+
+function isValidBase64Payload(base64Payload: string): boolean {
+  if (base64Payload.length === 0 || base64Payload.length % 4 !== 0) {
+    return false;
+  }
+
+  const paddingMatch = /={1,2}$/.exec(base64Payload);
+  const paddingLength = paddingMatch?.[0].length ?? 0;
+  const unpaddedPayload = paddingLength > 0 ? base64Payload.slice(0, -paddingLength) : base64Payload;
+
+  return unpaddedPayload.length > 0 && !unpaddedPayload.includes("=") && BASE64_CHARS_PATTERN.test(unpaddedPayload);
 }
 
 function getApproximateDecodedByteSize(base64Payload: string): number {

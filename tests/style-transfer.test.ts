@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+
 import { POST } from "@/app/api/style-transfer/route";
 import { MAX_IMAGE_BYTES } from "@/lib/image";
 
@@ -6,7 +8,7 @@ const VALIDATION_ERROR = { message: "请提供有效的图片数据。" };
 
 describe("POST /api/style-transfer", () => {
   it("returns a mock styled image response for image data URLs", async () => {
-    const response = await POST(jsonRequest({ imageDataUrl: "data:image/png;base64,abc" }));
+    const response = await POST(jsonRequest({ imageDataUrl: "data:image/png;base64,abcd" }));
     const payload = await response.json();
 
     expect(response.status).toBe(200);
@@ -41,6 +43,14 @@ describe("POST /api/style-transfer", () => {
 
   it("rejects unsupported image data URL MIME types", async () => {
     const response = await POST(jsonRequest({ imageDataUrl: "data:image/svg+xml;base64,PHN2Zy8+" }));
+    const payload = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(payload).toEqual(VALIDATION_ERROR);
+  });
+
+  it("rejects structurally invalid base64 image data URLs", async () => {
+    const response = await POST(jsonRequest({ imageDataUrl: "data:image/png;base64,a" }));
     const payload = await response.json();
 
     expect(response.status).toBe(400);
