@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer } from "react";
+import { useReducer, useRef, useState } from "react";
 import { FilmProjector } from "@/components/FilmProjector";
 import { ImageCompare } from "@/components/ImageCompare";
 import { StatusRail } from "@/components/StatusRail";
@@ -10,26 +10,60 @@ import { initialFlowState, reduceFlow } from "@/lib/state";
 
 export default function Page() {
   const [state, dispatch] = useReducer(reduceFlow, initialFlowState);
-  const isProcessing = state.status === "processing";
+  const [isBusy, setIsBusy] = useState(false);
+  const requestGenerationRef = useRef(0);
+  const busyRef = useRef(false);
+  const isProcessing = isBusy || state.status === "processing";
 
   async function handleFileSelected(file: File) {
+    if (busyRef.current) {
+      return;
+    }
+
     const validation = validateImageFile(file);
     if (!validation.ok) {
       dispatch({ type: "ERROR", message: validation.message });
       return;
     }
 
+    const requestGeneration = requestGenerationRef.current + 1;
+    requestGenerationRef.current = requestGeneration;
+    busyRef.current = true;
+    setIsBusy(true);
+
     try {
       const originalImageUrl = await readFileAsDataUrl(file);
+      if (requestGenerationRef.current !== requestGeneration) {
+        return;
+      }
       dispatch({ type: "PROCESS", originalImageUrl });
+
       const result = await requestStyleTransfer(originalImageUrl);
+      if (requestGenerationRef.current !== requestGeneration) {
+        return;
+      }
       dispatch({ type: "COMPLETE", styledImageUrl: result.styledImageUrl, message: result.message });
     } catch (error) {
+      if (requestGenerationRef.current !== requestGeneration) {
+        return;
+      }
       dispatch({
         type: "ERROR",
         message: error instanceof Error ? error.message : "幻想胶片版生成失败，请重试。"
       });
+    } finally {
+      if (requestGenerationRef.current === requestGeneration) {
+        busyRef.current = false;
+        setIsBusy(false);
+      }
     }
+  }
+
+  function handleReset() {
+    requestGenerationRef.current += 1;
+    busyRef.current = false;
+    setIsBusy(false);
+    dispatch({ type: "RESET" });
   }
 
   return (
@@ -58,7 +92,7 @@ export default function Page() {
             disabled={isProcessing}
             error={state.error}
             onFileSelected={handleFileSelected}
-            onReset={() => dispatch({ type: "RESET" })}
+            onReset={handleReset}
           />
 
           <StatusRail status={state.status} message={state.message} />
