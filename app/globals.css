@@ -511,6 +511,18 @@ input:focus-visible,
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .projector-beam,
+  .projector-reel {
+    animation: none;
+  }
+
+  .projector-beam {
+    opacity: 0.58;
+    transform: skewX(-18deg) rotate(-8deg);
+  }
+}
+
 @media (max-width: 640px) {
   .status-rail {
     grid-template-columns: repeat(2, 1fr);

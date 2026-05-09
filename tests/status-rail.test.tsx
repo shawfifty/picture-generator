@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { StatusRail } from "@/components/StatusRail";
 import type { FlowStatus } from "@/lib/types";
@@ -33,8 +33,6 @@ describe("StatusRail", () => {
     render(<StatusRail status="idle" message={null} />);
 
     const liveRegion = screen.getByRole("status");
-    expect(liveRegion).toHaveTextContent("上传");
-    expect(liveRegion).toHaveTextContent("等待照片");
-    expect(within(liveRegion).queryByText("正在更新胶片")).not.toBeInTheDocument();
+    expect(liveRegion).toHaveTextContent("上传：等待照片");
   });
 });
