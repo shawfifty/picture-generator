@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MAX_IMAGE_BYTES, readFileAsDataUrl, requestStyleTransfer, validateImageFile } from "@/lib/image";
+import {
+  MAX_IMAGE_BYTES,
+  createMockStyledSvgDataUrl,
+  readFileAsDataUrl,
+  requestStyleTransfer,
+  validateImageFile
+} from "@/lib/image";
 
 function makeFile(name: string, type: string, size: number) {
   return new File([new Uint8Array(size)], name, { type });
@@ -77,6 +83,19 @@ describe("requestStyleTransfer", () => {
     );
 
     await expect(requestStyleTransfer("original")).rejects.toThrow("幻想胶片版生成失败，请稍后重试。");
+  });
+});
+
+describe("createMockStyledSvgDataUrl", () => {
+  it("wraps the original image in an SVG data URL", () => {
+    const result = createMockStyledSvgDataUrl("data:image/png;base64,abc");
+    expect(result.startsWith("data:image/svg+xml;base64,")).toBe(true);
+
+    const encoded = result.replace("data:image/svg+xml;base64,", "");
+    const decoded = Buffer.from(encoded, "base64").toString("utf8");
+    expect(decoded).toContain("data:image/png;base64,abc");
+    expect(decoded).toContain("feColorMatrix");
+    expect(decoded).toContain("filmGrain");
   });
 });
 
