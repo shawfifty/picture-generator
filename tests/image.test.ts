@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_IMAGE_BYTES,
-  createMockStyledSvgDataUrl,
   readFileAsDataUrl,
   requestStyleTransfer,
   validateImageFile
 } from "@/lib/image";
+import { createMockStyledSvgDataUrl } from "@/lib/style-transfer-server";
 
 function makeFile(name: string, type: string, size: number) {
   return new File([new Uint8Array(size)], name, { type });
@@ -96,6 +96,15 @@ describe("createMockStyledSvgDataUrl", () => {
     expect(decoded).toContain("data:image/png;base64,abc");
     expect(decoded).toContain("feColorMatrix");
     expect(decoded).toContain("filmGrain");
+  });
+
+  it("escapes image data before embedding it in the SVG", () => {
+    const result = createMockStyledSvgDataUrl('data:image/png;base64,"<&>');
+    const encoded = result.replace("data:image/svg+xml;base64,", "");
+    const decoded = Buffer.from(encoded, "base64").toString("utf8");
+
+    expect(decoded).toContain("data:image/png;base64,&quot;&lt;&amp;&gt;");
+    expect(decoded).not.toContain('href="data:image/png;base64,"<&>"');
   });
 });
 

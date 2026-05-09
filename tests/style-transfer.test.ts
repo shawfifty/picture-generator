@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { POST } from "@/app/api/style-transfer/route";
+import { MAX_IMAGE_BYTES } from "@/lib/image";
+
+const VALIDATION_ERROR = { message: "请提供有效的图片数据。" };
 
 describe("POST /api/style-transfer", () => {
   it("returns a mock styled image response for image data URLs", async () => {
@@ -19,7 +22,38 @@ describe("POST /api/style-transfer", () => {
     const payload = await response.json();
 
     expect(response.status).toBe(400);
-    expect(payload).toEqual({ message: "请提供有效的图片数据。" });
+    expect(payload).toEqual(VALIDATION_ERROR);
+  });
+
+  it("rejects malformed JSON as a validation error", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/style-transfer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{"
+      })
+    );
+    const payload = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(payload).toEqual(VALIDATION_ERROR);
+  });
+
+  it("rejects unsupported image data URL MIME types", async () => {
+    const response = await POST(jsonRequest({ imageDataUrl: "data:image/svg+xml;base64,PHN2Zy8+" }));
+    const payload = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(payload).toEqual(VALIDATION_ERROR);
+  });
+
+  it("rejects image data URLs above the byte limit", async () => {
+    const oversizedPayload = Buffer.alloc(MAX_IMAGE_BYTES + 1).toString("base64");
+    const response = await POST(jsonRequest({ imageDataUrl: `data:image/png;base64,${oversizedPayload}` }));
+    const payload = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(payload).toEqual(VALIDATION_ERROR);
   });
 });
 
