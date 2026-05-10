@@ -11,6 +11,8 @@
   --danger: #e88e72;
   --glass: rgba(255, 239, 198, 0.1);
   --glass-strong: rgba(255, 239, 198, 0.16);
+  --font-display: "Iowan Old Style", "Palatino", "Songti SC", "STSong", serif;
+  --font-body: "Avenir Next", "Gill Sans", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
 * {
