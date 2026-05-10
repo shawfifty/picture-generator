@@ -10,6 +10,31 @@ function getDropZone() {
 }
 
 describe("UploadPanel", () => {
+  it("calls onUseSample when users choose the built-in demo image", async () => {
+    const onUseSample = vi.fn();
+    render(
+      <UploadPanel
+        disabled={false}
+        error={null}
+        onFileSelected={vi.fn()}
+        onReset={vi.fn()}
+        onUseSample={onUseSample}
+      />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "使用示例图片" }));
+
+    expect(onUseSample).toHaveBeenCalledOnce();
+  });
+
+  it("disables the demo image action while processing", () => {
+    render(
+      <UploadPanel disabled error={null} onFileSelected={vi.fn()} onReset={vi.fn()} onUseSample={vi.fn()} />
+    );
+
+    expect(screen.getByRole("button", { name: "使用示例图片" })).toBeDisabled();
+  });
+
   it("calls onFileSelected when a user selects an image", async () => {
     const onFileSelected = vi.fn();
     render(<UploadPanel disabled={false} error={null} onFileSelected={onFileSelected} onReset={vi.fn()} />);

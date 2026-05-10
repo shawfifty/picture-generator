@@ -7,9 +7,10 @@ type UploadPanelProps = {
   error: string | null;
   onFileSelected: (file: File) => void;
   onReset: () => void;
+  onUseSample?: () => void;
 };
 
-export function UploadPanel({ disabled, error, onFileSelected, onReset }: UploadPanelProps) {
+export function UploadPanel({ disabled, error, onFileSelected, onReset, onUseSample }: UploadPanelProps) {
   const baseId = useId();
   const inputId = `${baseId}-input`;
   const helperId = `${baseId}-helper`;
@@ -88,6 +89,16 @@ export function UploadPanel({ disabled, error, onFileSelected, onReset }: Upload
         <small id={helperId}>支持 PNG、JPEG、WebP，最大 8MB。</small>
       </label>
       <div className="upload-actions">
+        {onUseSample ? (
+          <button
+            className="upload-panel__sample"
+            type="button"
+            disabled={disabled}
+            onClick={onUseSample}
+          >
+            使用示例图片
+          </button>
+        ) : null}
         <button className="upload-panel__reset" type="button" onClick={onReset}>
           重新开始
         </button>

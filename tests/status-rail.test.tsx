@@ -35,4 +35,12 @@ describe("StatusRail", () => {
     const liveRegion = screen.getByRole("status");
     expect(liveRegion).toHaveTextContent("上传：等待照片");
   });
+
+  it("renders the generated palette swatches when available", () => {
+    render(<StatusRail status="complete" message="完成" palette={["#10170f", "#d99a45"]} />);
+
+    expect(screen.getByLabelText("本次调色板")).toBeInTheDocument();
+    expect(screen.getByLabelText("调色 #10170f")).toHaveStyle({ backgroundColor: "#10170f" });
+    expect(screen.getByLabelText("调色 #d99a45")).toHaveStyle({ backgroundColor: "#d99a45" });
+  });
 });

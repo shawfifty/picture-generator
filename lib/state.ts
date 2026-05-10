@@ -4,13 +4,14 @@ export const initialFlowState: FlowState = {
   status: "idle",
   originalImageUrl: null,
   styledImageUrl: null,
+  palette: [],
   message: null,
   error: null
 };
 
 type FlowAction =
   | { type: "PROCESS"; originalImageUrl: string }
-  | { type: "COMPLETE"; styledImageUrl: string; message: string }
+  | { type: "COMPLETE"; styledImageUrl: string; palette: string[]; message: string }
   | { type: "ERROR"; message: string }
   | { type: "RESET" };
 
@@ -21,6 +22,7 @@ export function reduceFlow(state: FlowState, action: FlowAction): FlowState {
         status: "processing",
         originalImageUrl: action.originalImageUrl,
         styledImageUrl: null,
+        palette: [],
         message: "森林放映机正在调色。",
         error: null
       };
@@ -29,6 +31,7 @@ export function reduceFlow(state: FlowState, action: FlowAction): FlowState {
         ...state,
         status: "complete",
         styledImageUrl: action.styledImageUrl,
+        palette: action.palette,
         message: action.message,
         error: null
       };

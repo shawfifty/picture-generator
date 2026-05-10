@@ -5,7 +5,14 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    globals: true
+    globals: true,
+    exclude: [
+      "**/node_modules/**",
+      "**/.git/**",
+      "**/.next/**",
+      "**/.worktrees/**",
+      "**/.superpowers/**"
+    ]
   },
   resolve: {
     alias: {

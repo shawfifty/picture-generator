@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "@/app/page";
+import { readDemoImageAsDataUrl } from "@/lib/demo-image";
 import { readFileAsDataUrl, requestStyleTransfer, validateImageFile } from "@/lib/image";
 
 vi.mock("@/lib/image", () => ({
@@ -9,7 +10,11 @@ vi.mock("@/lib/image", () => ({
   requestStyleTransfer: vi.fn(),
   validateImageFile: vi.fn()
 }));
+vi.mock("@/lib/demo-image", () => ({
+  readDemoImageAsDataUrl: vi.fn()
+}));
 
+const readDemoImageAsDataUrlMock = vi.mocked(readDemoImageAsDataUrl);
 const validateImageFileMock = vi.mocked(validateImageFile);
 const readFileAsDataUrlMock = vi.mocked(readFileAsDataUrl);
 const requestStyleTransferMock = vi.mocked(requestStyleTransfer);
@@ -43,10 +48,31 @@ beforeEach(() => {
   validateImageFileMock.mockReset();
   readFileAsDataUrlMock.mockReset();
   requestStyleTransferMock.mockReset();
+  readDemoImageAsDataUrlMock.mockReset();
   validateImageFileMock.mockReturnValue({ ok: true });
+  readDemoImageAsDataUrlMock.mockResolvedValue("data:image/png;base64,demo");
 });
 
 describe("Page upload flow", () => {
+  it("can generate from the built-in demo image without opening a file", async () => {
+    requestStyleTransferMock.mockResolvedValue({
+      styledImageUrl: "data:styled-demo",
+      palette: ["#10170f", "#d99a45"],
+      message: "demo complete"
+    });
+
+    render(<Page />);
+
+    await userEvent.click(screen.getByRole("button", { name: "使用示例图片" }));
+
+    expect(validateImageFileMock).not.toHaveBeenCalled();
+    expect(readFileAsDataUrlMock).not.toHaveBeenCalled();
+    expect(readDemoImageAsDataUrlMock).toHaveBeenCalledOnce();
+    expect(requestStyleTransferMock).toHaveBeenCalledWith("data:image/png;base64,demo");
+    expect(await screen.findByText("demo complete")).toBeInTheDocument();
+    expect(screen.getByAltText("幻想胶片版预览")).toHaveAttribute("src", "data:styled-demo");
+  });
+
   it("keeps reset idle after a pending style transfer resolves late", async () => {
     const styleTransfer = createDeferred<{ styledImageUrl: string; palette: string[]; message: string }>();
     readFileAsDataUrlMock.mockResolvedValue("data:original-a");

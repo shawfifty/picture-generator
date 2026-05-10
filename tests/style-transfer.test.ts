@@ -1,10 +1,19 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { POST } from "@/app/api/style-transfer/route";
 import { MAX_IMAGE_BYTES } from "@/lib/image";
 
 const VALIDATION_ERROR = { message: "请提供有效的图片数据。" };
+const originalEnv = { ...process.env };
+
+beforeEach(() => {
+  process.env.AI_PROVIDER = "mock";
+});
+
+afterEach(() => {
+  process.env = { ...originalEnv };
+});
 
 describe("POST /api/style-transfer", () => {
   it("returns a mock styled image response for image data URLs", async () => {

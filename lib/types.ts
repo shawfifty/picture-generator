@@ -14,6 +14,7 @@ export type FlowState = {
   status: FlowStatus;
   originalImageUrl: string | null;
   styledImageUrl: string | null;
+  palette: string[];
   message: string | null;
   error: string | null;
 };

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { generateStyledImage } from "@/lib/ai-image-provider";
 import { MAX_IMAGE_BYTES, SUPPORTED_IMAGE_TYPES } from "@/lib/image";
-import { createMockStyledSvgDataUrl } from "@/lib/style-transfer-server";
-import type { StyleTransferResponse } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -25,13 +24,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const payload: StyleTransferResponse = {
-      styledImageUrl: createMockStyledSvgDataUrl(imageDataUrl),
-      palette: ["#10170f", "#31412a", "#7f945f", "#d99a45", "#fff2cf"],
-      message: "幻想胶片版已生成。"
-    };
-
-    return NextResponse.json(payload);
+    return NextResponse.json(await generateStyledImage(imageDataUrl));
   } catch {
     return NextResponse.json(GENERATION_ERROR, { status: 500 });
   }

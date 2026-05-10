@@ -12,9 +12,10 @@ const steps = Object.entries(stepContent) as Array<[FlowStatus, (typeof stepCont
 type StatusRailProps = {
   status: FlowStatus;
   message: string | null;
+  palette?: string[];
 };
 
-export function StatusRail({ status, message }: StatusRailProps) {
+export function StatusRail({ status, message, palette = [] }: StatusRailProps) {
   const activeStep = stepContent[status];
   const liveStatus = message
     ? `${activeStep.label}：${activeStep.helper}。${message}`
@@ -43,6 +44,18 @@ export function StatusRail({ status, message }: StatusRailProps) {
         );
       })}
       {message ? <p className="status-message">{message}</p> : null}
+      {palette.length > 0 ? (
+        <div className="palette-strip" aria-label="本次调色板">
+          {palette.map((color) => (
+            <span
+              aria-label={`调色 ${color}`}
+              className="palette-swatch"
+              key={color}
+              style={{ backgroundColor: color }}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

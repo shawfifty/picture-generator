@@ -5,6 +5,7 @@ import { FilmProjector } from "@/components/FilmProjector";
 import { ImageCompare } from "@/components/ImageCompare";
 import { StatusRail } from "@/components/StatusRail";
 import { UploadPanel } from "@/components/UploadPanel";
+import { readDemoImageAsDataUrl } from "@/lib/demo-image";
 import { readFileAsDataUrl, requestStyleTransfer, validateImageFile } from "@/lib/image";
 import { initialFlowState, reduceFlow } from "@/lib/state";
 
@@ -15,14 +16,8 @@ export default function Page() {
   const busyRef = useRef(false);
   const isProcessing = isBusy || state.status === "processing";
 
-  async function handleFileSelected(file: File) {
+  async function runStyleTransfer(getOriginalImageUrl: () => Promise<string>) {
     if (busyRef.current) {
-      return;
-    }
-
-    const validation = validateImageFile(file);
-    if (!validation.ok) {
-      dispatch({ type: "ERROR", message: validation.message });
       return;
     }
 
@@ -32,7 +27,7 @@ export default function Page() {
     setIsBusy(true);
 
     try {
-      const originalImageUrl = await readFileAsDataUrl(file);
+      const originalImageUrl = await getOriginalImageUrl();
       if (requestGenerationRef.current !== requestGeneration) {
         return;
       }
@@ -42,7 +37,12 @@ export default function Page() {
       if (requestGenerationRef.current !== requestGeneration) {
         return;
       }
-      dispatch({ type: "COMPLETE", styledImageUrl: result.styledImageUrl, message: result.message });
+      dispatch({
+        type: "COMPLETE",
+        styledImageUrl: result.styledImageUrl,
+        palette: result.palette,
+        message: result.message
+      });
     } catch (error) {
       if (requestGenerationRef.current !== requestGeneration) {
         return;
@@ -57,6 +57,20 @@ export default function Page() {
         setIsBusy(false);
       }
     }
+  }
+
+  async function handleFileSelected(file: File) {
+    const validation = validateImageFile(file);
+    if (!validation.ok) {
+      dispatch({ type: "ERROR", message: validation.message });
+      return;
+    }
+
+    await runStyleTransfer(() => readFileAsDataUrl(file));
+  }
+
+  async function handleUseSample() {
+    await runStyleTransfer(readDemoImageAsDataUrl);
   }
 
   function handleReset() {
@@ -83,7 +97,7 @@ export default function Page() {
         <section className="panel workspace-panel" aria-labelledby="workspace-title">
           <div className="workspace-heading">
             <h2 id="workspace-title">图片切换工作台</h2>
-            <p>拖入图片，mock AI 接口会生成一张可对比的幻想胶片版；后续可替换成真实图像生成服务。</p>
+            <p>拖入图片后生成幻想胶片版；结果出来后，点击预览图即可在原图和效果图之间切换。</p>
           </div>
 
           <ImageCompare originalImageUrl={state.originalImageUrl} styledImageUrl={state.styledImageUrl} status={state.status} />
@@ -93,9 +107,10 @@ export default function Page() {
             error={state.error}
             onFileSelected={handleFileSelected}
             onReset={handleReset}
+            onUseSample={handleUseSample}
           />
 
-          <StatusRail status={state.status} message={state.message} />
+          <StatusRail status={state.status} message={state.message} palette={state.palette} />
         </section>
       </div>
     </main>
